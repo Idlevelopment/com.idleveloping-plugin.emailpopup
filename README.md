@@ -136,8 +136,8 @@ This repository ships with the layout and GitHub Action that the
 ### Release flow
 
 Built binaries (`plugins/*/android/*.aar`, `plugins/*/*/*.lu`) are **not committed** —
-`.github/workflows/build.yml` produces them on a `macos-26` runner against the Solar2D
-DMG (`S2D_BUILD_NAME` in the workflow; provides `Corona.aar` and `luac`).
+`.github/workflows/build.yml` ([solar2d-plugin-build-action](https://github.com/Idlevelopment/solar2d-plugin-build-action)) produces them on a `macos-26` runner against the Solar2D
+DMG (`solar2d-build` in the workflow; provides `Corona.aar` and `luac`).
 
 - **Pull requests:** build only; tarballs are uploaded as a workflow artifact.
 - **Push to `main`** touching `android/**` or `plugins/**` (or manual dispatch on `main`):
