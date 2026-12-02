@@ -140,7 +140,7 @@ Built binaries (`plugins/*/android/*.aar`, `plugins/*/*/*.lu`) are **not committ
 DMG (`solar2d-build` in the workflow; provides `Corona.aar` and `luac`).
 
 - **Pull requests:** build only; tarballs are uploaded as a workflow artifact.
-- **Push to `main`** touching `android/**` or `plugins/**` (or manual dispatch on `main`):
+- **Push to `main`** touching `android/**`, `plugins/**` or `docs/**` (or manual dispatch on `main`):
   1. Runs `:plugin:refreshDirectoryPlugin` (AAR + Lua bytecode into `plugins/<build>/`).
   2. Tars each `plugins/<build>/<platform>/` into `<build>-<platform>.tgz`.
   3. Creates GitHub release `v<N>` (previous highest `v<N>` + 1) with those tarballs.
