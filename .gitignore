@@ -24,3 +24,8 @@ output/
 *.swp
 *~
 .vscode/
+
+# Built by CI (.github/workflows/build.yml) / refreshDirectoryPlugin
+plugins/*/android/*.aar
+plugins/*/*/*.lu
+dist/

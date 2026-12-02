@@ -108,7 +108,7 @@ plugins/2026.3729/                       -- Distribution layout consumed by Sola
   android/                               --   AAR + metadata.lua + corona.gradle (FileProvider, <queries>)
   iphone/, iphone-sim/, mac-sim/,        --   plugin_emailpopup.lua passthrough + metadata.lua
   tvos/, tvos-sim/                       --   (Solar2D's built-in native.showPopup("mail", ...) works here)
-.github/workflows/publish.yml            -- Wraps solar2d/directory-plugin-action; publishes release per push
+.github/workflows/build.yml              -- CI: builds AAR + .lu on macos-26, publishes release on main
 ```
 
 ## Publishing to the Solar2D Plugin Directory
@@ -135,31 +135,25 @@ This repository ships with the layout and GitHub Action that the
 
 ### Release flow
 
-Every push to `main` that touches `plugins/**` triggers
-`.github/workflows/publish.yml`, which:
+Built binaries (`plugins/*/android/*.aar`, `plugins/*/*/*.lu`) are **not committed** —
+`.github/workflows/build.yml` ([solar2d-plugin-build-action](https://github.com/Idlevelopment/solar2d-plugin-build-action)) produces them on a `macos-26` runner against the Solar2D
+DMG (`solar2d-build` in the workflow; provides `Corona.aar` and `luac`).
 
-1. Tars each `plugins/<build>/<platform>/` directory into
-   `<build>-<platform>.tgz`.
-2. Creates a GitHub release named `v<run_number>` with those tarballs as
-   assets.
-3. Dispatches a refresh request to `solar2d/plugins.solar2d.com` (only if
-   `ISSUE_PAT` is set) so the directory JSON regenerates against the latest
-   release.
+- **Pull requests:** build only; tarballs are uploaded as a workflow artifact.
+- **Push to `main`** touching `android/**`, `plugins/**` or `docs/**` (or manual dispatch on `main`):
+  1. Runs `:plugin:refreshDirectoryPlugin` (AAR + Lua bytecode into `plugins/<build>/`).
+  2. Tars each `plugins/<build>/<platform>/` into `<build>-<platform>.tgz`.
+  3. Creates GitHub release `v<N>` (previous highest `v<N>` + 1) with those tarballs.
+  4. Pings `solar2d/plugins.solar2d.com` to refresh the directory entry (only if
+     `ISSUE_PAT` is set).
 
 ### Cutting a new release
 
-After changing Android code:
+Merge to `main`. To use it in an app, point the app's `build.settings` at the new tag:
 
-```bash
-cd android
-./gradlew :plugin:refreshDirectoryPlugin     # builds AAR + copies into plugins/2026.3729/android/
-git add plugins/                              # commit the rebuilt AAR + any lua/metadata changes
-git commit -m "Release notes"
-git push origin main                          # GitHub Action takes over
+```lua
+supportedPlatforms = { android = { url = "https://github.com/<owner>/<repo>/releases/download/v<N>/2026.3729-android.tgz" } }
 ```
-
-After changing Lua-only platform code (`plugins/2026.3729/*/plugin_emailpopup.lua`):
-just commit and push — the workflow tars and releases.
 
 ### Supporting additional Solar2D builds
 

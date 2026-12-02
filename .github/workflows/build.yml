@@ -1,0 +1,39 @@
+name: Build and Publish Plugin
+
+# Builds the AAR + Lua bytecode against Solar2D and, on main, publishes release v<N>
+# with one <build>-<platform>.tgz per platform. See Idlevelopment/solar2d-plugin-build-action.
+#
+# Optional secret ISSUE_PAT (repo scope): refreshes the plugins.solar2d.com entry after a release.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'plugins/**'
+      - 'docs/**'
+      - '.github/workflows/build.yml'
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build:
+    runs-on: macos-26
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - id: plugin
+        uses: Idlevelopment/solar2d-plugin-build-action@v1
+        with:
+          # Solar2D used to compile; the plugins/<build> folder name is the minimum supported build
+          solar2d-build: '2026.3736'
+          directory-pat: ${{ secrets.ISSUE_PAT }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: plugin-tarballs
+          path: ${{ steps.plugin.outputs.tarballs-dir }}/*.tgz
